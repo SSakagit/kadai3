@@ -40,8 +40,31 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
         timestamp = int(time.monotonic() * 1000)
         if timestamp <= last_timestamp:
             timestamp = last_timestamp + 1
-        timestamp = last_timestamp
+        last_timestamp = timestamp
 
         #ジェスチャー推論
         jes = recognizer.recognize_for_video(m_image,timestamp)
 
+        #ジェスチャーを表示
+        if jes.gestures:
+            top_gesture = jes.gestures[0][0]
+            name = top_gesture.category_name
+
+            if name == "Closed_Fist":
+                user_hand = "グー"
+            elif name == "Victory":
+                user_hand = "チョキ"
+            elif name == "Open_Palm":
+                user_hand = "パー"
+            else:
+                user_hand = None #関係ない手の動き
+            #ターミナルに表示して確認
+            if user_hand:
+                print(f"{user_hand}")
+
+        #画面表示
+        cv2.imshow("janken camera", frame)
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+cap.release()
+cv2.destroyAllWindows()
