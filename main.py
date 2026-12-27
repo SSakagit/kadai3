@@ -3,7 +3,9 @@ import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
 from huggingface_hub import hf_hub_download
-
+import random
+import subprocess
+from pathlib import Path
 #モデルをダウンロード
 model_path = hf_hub_download(
     repo_id='litert-community/MediaPipe-GestureRecognizer',
@@ -29,6 +31,8 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
 
     while cap.isOpened():
         rat, frame = cap.read()
+        jan_path = Path("audio/janken.wav")
+        subprocess.run(["afplay", str(jan_path)])
 
         if not rat:
             break
@@ -62,9 +66,34 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
             if user_hand:
                 print(f"{user_hand}")
 
+                #コンピュータ側の出し手
+                hands = ["グー","チョキ", "パー"]
+                h = random.randint(0,2)
+                com = hands[h]
+                print(f"PC: {com}")
+
+                #勝率判定
+                #あいこの場合
+                if user_hand == com:
+                    result = "あいこ!"
+                    ai_path = Path("audio/aiko.wav")
+                    subprocess.run(["afplay", str(ai_path)])
+
+                elif ((user_hand =="グー" and com =="チョキ") or (user_hand == "チョキ" and com == "パー") or (user_hand == "パー" and com== "グー")):
+                    print("あなたの勝ち！")
+                    subprocess.run(["afplay", "audio/win.wav"])
+                    break
+                else:
+                    print("あなたの負け！")
+                    subprocess.run(["afplay", "audio/lose.wav"])
+                    break
+
+
         #画面表示
         cv2.imshow("janken camera", frame)
         if cv2.waitKey(1) & 0xFF == ord("q"):
             break
+
+    
 cap.release()
 cv2.destroyAllWindows()
