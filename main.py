@@ -29,13 +29,18 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
     cap = cv2.VideoCapture(1)
     last_timestamp = 0
 
+    play_jan = False
+
     while cap.isOpened():
         rat, frame = cap.read()
-        jan_path = Path("audio/janken.wav")
-        subprocess.run(["afplay", str(jan_path)])
-
         if not rat:
             break
+
+        cv2.imshow("janken camera", frame)
+        if not play_jan:
+            subprocess.run(["afplay", "audio/janken.wav"])
+            play_jan = True
+            continue
     #BGRをRGBに変換し、画像を作成
         rgb_f = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         m_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_f)
@@ -76,8 +81,8 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
                 #あいこの場合
                 if user_hand == com:
                     result = "あいこ!"
-                    ai_path = Path("audio/aiko.wav")
-                    subprocess.run(["afplay", str(ai_path)])
+                    subprocess.run(["afplay", "audio/aiko.wav"])
+                    time.sleep(0.5)
 
                 elif ((user_hand =="グー" and com =="チョキ") or (user_hand == "チョキ" and com == "パー") or (user_hand == "パー" and com== "グー")):
                     print("あなたの勝ち！")
