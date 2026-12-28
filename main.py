@@ -29,22 +29,42 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
     cap = cv2.VideoCapture(1)
     last_timestamp = 0
 
-    play_jan = False
+
+    #勝ち負けの変数
+    win = 0
+    lose = 0
+    #カウントダウンの変数
+    countd = False
+    counts = None
 
     while cap.isOpened():
         rat, frame = cap.read()
         if not rat:
             break
+        #カウントダウン
+        if not countd:
+            if counts is None:
+                counts = time.time()
+            coutime = time.time() - counts
+            remaining = 3 - int(coutime)
 
-        cv2.imshow("janken camera", frame)
-        if not play_jan:
-            subprocess.run(["afplay", "audio/janken.wav"])
-            play_jan = True
-            continue
+            if remaining > 0:
+                cv2.putText(frame,str(remaining),org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=20,color=(0,255,0))
+                cv2.imshow("janken camera", frame)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+                continue
+            else:
+                countd = True
+                counts = None
+                subprocess.run(["afplay", "audio/janken.wav"])
+                continue
+        
+
     #BGRをRGBに変換し、画像を作成
         rgb_f = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         m_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_f)
-
+        
     #タイムスタンプ作成
         timestamp = int(time.monotonic() * 1000)
         if timestamp <= last_timestamp:
@@ -87,11 +107,29 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
                 elif ((user_hand =="グー" and com =="チョキ") or (user_hand == "チョキ" and com == "パー") or (user_hand == "パー" and com== "グー")):
                     print("あなたの勝ち！")
                     subprocess.run(["afplay", "audio/win.wav"])
-                    break
+                    win +=1 
+                    game_over = True
+                    
                 else:
                     print("あなたの負け！")
                     subprocess.run(["afplay", "audio/lose.wav"])
-                    break
+                    lose +=1
+                    game_over = True
+                #再戦を確認
+                if game_over:
+                    rate = (win / (win + lose)) * 100
+                    print(f"勝ち:{win} / 負け:{lose} / 勝率:{rate:.1f}%")
+                    ans = input("再戦しますか？(y/n):")
+                    if ans == "y":
+                        countd = False
+                        game_over = False
+                        continue
+                    else:
+                        break
+                    
+                
+                    
+
 
 
         #画面表示
