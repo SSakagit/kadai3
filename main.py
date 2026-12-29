@@ -33,6 +33,7 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
     #勝ち負けの変数
     win = 0
     lose = 0
+    aiko = 0
     #カウントダウンの変数
     countd = False
     counts = None
@@ -49,7 +50,7 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
             remaining = 3 - int(coutime)
 
             if remaining > 0:
-                cv2.putText(frame,str(remaining),org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=20,color=(0,255,0))
+                cv2.putText(frame,str(remaining),org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=2,color=(0,255,0))
                 cv2.imshow("janken camera", frame)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
@@ -103,18 +104,41 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
                     result = "あいこ!"
                     subprocess.run(["afplay", "audio/aiko.wav"])
                     time.sleep(0.5)
+                    aiko +=1
 
+                    if aiko > 2:
+                        subprocess.run(["afplay", "audio/aiko2.wav"])
+                        subprocess.run(["afplay", "audio/aiko.wav"])
+                        time.sleep(0.5)
                 elif ((user_hand =="グー" and com =="チョキ") or (user_hand == "チョキ" and com == "パー") or (user_hand == "パー" and com== "グー")):
                     print("あなたの勝ち！")
                     subprocess.run(["afplay", "audio/win.wav"])
+                    aiko = 0
                     win +=1 
                     game_over = True
+                    wint = "WIN!"
+                    cv2.putText(frame,wint,org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=2,color=(0,165,255))
+
+                    if win >= 3:
+                        subprocess.run(["afplay", "audio/win2.wav"])
+                        aiko = 0
+                        win2t = "3 WIN STREAK!"
+                        cv2.putText(frame,win2t,org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=2,color=(0,165,255))
+                    cv2.imshow("janken camera" , frame)
+                    cv2.waitKey(1)
+
                     
                 else:
                     print("あなたの負け！")
                     subprocess.run(["afplay", "audio/lose.wav"])
+                    aiko = 0
                     lose +=1
                     game_over = True
+                    loset = "LOSE..."
+                    cv2.putText(frame,loset,org=(500,500),fontFace=cv2.FONT_HERSHEY_DUPLEX,fontScale=2,color=(128,128,128))
+                cv2.imshow("janken camera" , frame)
+                cv2.waitKey(1)
+                    
                 #再戦を確認
                 if game_over:
                     rate = (win / (win + lose)) * 100

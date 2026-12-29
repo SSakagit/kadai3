@@ -11,7 +11,9 @@ os.makedirs(output_dir, exist_ok=True)
 vlist ={ "janken":"じゃんけん、ぽん！",
         "aiko":"あいこで、しょ！",
         "win":"あなたの勝ち！",
-        "lose":"あなたの負け！"}
+        "lose":"あなたの負け！",
+        "aiko2":"またあいこ！",
+        "win2":"すごい!三連勝!"}
 
 for name, text in vlist.items():
     moto = pyttsx3.init()
