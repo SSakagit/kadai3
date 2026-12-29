@@ -37,6 +37,7 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
     #カウントダウンの変数
     countd = False
     counts = None
+    game_over = False
 
     while cap.isOpened():
         rat, frame = cap.read()
@@ -91,6 +92,8 @@ with vision.GestureRecognizer.create_from_options(options) as recognizer:
             #ターミナルに表示して確認
             if user_hand:
                 print(f"{user_hand}")
+                game_over = False
+
 
                 #コンピュータ側の出し手
                 hands = ["グー","チョキ", "パー"]
